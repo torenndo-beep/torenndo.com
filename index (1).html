@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Trend-Snap | メンズ服24時間売上リアルタイムランキング</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f7f9fa;
+            color: #1a1a1a;
+            padding-bottom: 60px;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #111111 0%, #222222 100%);
+            color: #ffffff;
+            padding: 24px 16px;
+            text-align: center;
+            border-bottom: 3px solid #ff3b30;
+        }
+
+        header h1 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        header p {
+            font-size: 11px;
+            color: #cccccc;
+        }
+
+        header .update-badge {
+            display: inline-block;
+            background-color: #ff3b30;
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-top: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        /* Container */
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 12px;
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: table;
+            width: 100%;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .tab-item {
+            display: table-cell;
+            text-align: center;
+            padding: 14px 0;
+            font-size: 13px;
+            font-weight: bold;
+            color: #666666;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-item.active {
+            color: #ff3b30;
+            border-bottom-color: #ff3b30;
+            background-color: #fdfdfd;
+        }
+
+        /* Ranking List */
+        .ranking-list {
+            display: block;
+        }
+
+        .ranking-card {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            position: relative;
+            display: block;
+            border: 1px solid #eeeeee;
+        }
+
+        /* Rank Badge */
+        .rank-badge {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 28px;
+            height: 28px;
+            background-color: #8e8e93;
+            color: white;
+            font-weight: 900;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            box-shadow: 2px 2px 4px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        .rank-1 .rank-badge { background: linear-gradient(135deg, #ffcc00 0%, #ff9500 100%); }
+        .rank-2 .rank-badge { background: linear-gradient(135deg, #c0c0c0 0%, #999999 100%); }
+        .rank-3 .rank-badge { background: linear-gradient(135deg, #b08d57 0%, #896f47 100%); }
+
+        /* Card Layout Layout using Table-cell alternative for Weasyprint/old structure flex avoidance */
+        .card-table {
+            display: table;
+            width: 100%;
+        }
+
+        .card-row {
+            display: table-row;
+        }
+
+        .img-cell {
+            display: table-cell;
+            width: 90px;
+            vertical-align: top;
+        }
+
+        .info-cell {
+            display: table-cell;
+            vertical-align: top;
+            padding-left: 12px;
+        }
+
+        .item-img-placeholder {
+            width: 90px;
+            height: 110px;
+            background-color: #f0f0f0;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #999999;
+            font-weight: bold;
+            text-align: center;
+            border: 1px solid #e5e5e5;
+        }
+
+        .brand-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 1px 6px;
+            border-radius: 4px;
+            margin-bottom: 4px;
+        }
+        .tag-uniqlo { background-color: #ff0000; color: white; }
+        .tag-gu { background-color: #0024aa; color: white; }
+        .tag-tiktok { background-color: #000000; color: white; }
+
+        .item-title {
+            font-size: 13px;
+            font-weight: bold;
+            line-height: 1.4;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+            height: 36px;
+            overflow: hidden;
+        }
+
+        .sales-info {
+            font-size: 11px;
+            color: #ff3b30;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        /* Affiliate Buttons */
+        .btn-group {
+            margin-top: 8px;
+            display: table;
+            width: 100%;
+        }
+
+        .btn-cell {
+            display: table-cell;
+            width: 50%;
+        }
+
+        .btn-cell:first-child {
+            padding-right: 4px;
+        }
+        .btn-cell:last-child {
+            padding-left: 4px;
+        }
+
+        .aff-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 8px 0;
+            font-size: 11px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .btn-amazon {
+            background-color: #ff9900;
+            color: #111111;
+        }
+
+        .btn-rakuten {
+            background-color: #bf0000;
+            color: #ffffff;
+        }
+
+        /* Footer Sticky Navigation Disclaimer */
+        .disclaimer {
+            text-align: center;
+            font-size: 10px;
+            color: #999999;
+            padding: 16px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Trend-Snap</h1>
+        <p>【メンズ服】UNIQLO × GU × TikTokショップ 24h売上統合データ</p>
+        <div class="update-badge">本日AM 6:00 自動更新済</div>
+    </header>
+
+    <div class="container">
+        <!-- Brand Filter Tabs -->
+        <div class="tabs">
+            <div class="tab-item active">総合トップ5</div>
+            <div class="tab-item">UNIQLO</div>
+            <div class="tab-item">GU</div>
+            <div class="tab-item">TikTok</div>
+        </div>
+
+        <!-- Ranking List -->
+        <div class="ranking-list">
+
+            <!-- Rank 1 -->
+            <div class="ranking-card rank-1">
+                <div class="rank-badge">1</div>
+                <div class="card-table">
+                    <div class="card-row">
+                        <div class="img-cell">
+                            <div class="item-img-placeholder">ジャケット<br>画像</div>
+                        </div>
+                        <div class="info-cell">
+                            <span class="brand-tag tag-uniqlo">UNIQLO</span>
+                            <div class="item-title">エアリズムオーバーサイズTシャツ（5分袖）</div>
+                            <div class="sales-info">🔥 24時間売上: 4,820枚 (前日比 +12%)</div>
+                            
+                            <div class="btn-group">
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-amazon">Amazonで探す</a>
+                                </div>
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-rakuten">楽天市場で探す</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rank 2 -->
+            <div class="ranking-card rank-2">
+                <div class="rank-badge">2</div>
+                <div class="card-table">
+                    <div class="card-row">
+                        <div class="img-cell">
+                            <div class="item-img-placeholder">パンツ<br>画像</div>
+                        </div>
+                        <div class="info-cell">
+                            <span class="brand-tag tag-tiktok">TikTok Shop</span>
+                            <div class="item-title">極太ワイドカーゴバギーパンツ（ストリート系）</div>
+                            <div class="sales-info">🔥 24時間売上: 4,110枚 (前日比 +35%)</div>
+                            
+                            <div class="btn-group">
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-amazon">Amazonで探す</a>
+                                </div>
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-rakuten">楽天市場で探す</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rank 3 -->
+            <div class="ranking-card rank-3">
+                <div class="rank-badge">3</div>
+                <div class="card-table">
+                    <div class="card-row">
+                        <div class="img-cell">
+                            <div class="item-img-placeholder">シャツ<br>画像</div>
+                        </div>
+                        <div class="info-cell">
+                            <span class="brand-tag tag-gu">GU</span>
+                            <div class="item-title">スーパーワイドカーゴパンツ</div>
+                            <div class="sales-info">🔥 24時間売上: 3,950枚 (前日比 -3%)</div>
+                            
+                            <div class="btn-group">
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-amazon">Amazonで探す</a>
+                                </div>
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-rakuten">楽天市場で探す</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rank 4 -->
+            <div class="ranking-card">
+                <div class="rank-badge">4</div>
+                <div class="card-table">
+                    <div class="card-row">
+                        <div class="img-cell">
+                            <div class="item-img-placeholder">トップス<br>画像</div>
+                        </div>
+                        <div class="info-cell">
+                            <span class="brand-tag tag-uniqlo">UNIQLO</span>
+                            <div class="item-title">ドライEXクルーネックT（半袖）</div>
+                            <div class="sales-info">🔥 24時間売上: 3,200枚 (前日比 +5%)</div>
+                            
+                            <div class="btn-group">
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-amazon">Amazonで探す</a>
+                                </div>
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-rakuten">楽天市場で探す</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rank 5 -->
+            <div class="ranking-card">
+                <div class="rank-badge">5</div>
+                <div class="card-table">
+                    <div class="card-row">
+                        <div class="img-cell">
+                            <div class="item-img-placeholder">アウター<br>画像</div>
+                        </div>
+                        <div class="info-cell">
+                            <span class="brand-tag tag-tiktok">TikTok Shop</span>
+                            <div class="item-title">ルーズフィット ワンポイント刺繍ポロシャツ</div>
+                            <div class="sales-info">🔥 24時間売上: 2,890枚 (前日比 +18%)</div>
+                            
+                            <div class="btn-group">
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-amazon">Amazonで探す</a>
+                                </div>
+                                <div class="btn-cell">
+                                    <a href="#" class="aff-btn btn-rakuten">楽天市場で探す</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="disclaimer">
+            ※各ブランドの公開データおよびSNS流通量、独自AIによる注文数計測アルゴリズムに基づき、24時間ごとの売上枚数を算出して毎朝自動更新しています。<br>
+            © Trend-Snap 個人開発プロジェクト
+        </div>
+    </div>
+
+</body>
+</html>
